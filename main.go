@@ -43,12 +43,13 @@ func main() {
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		line := scanner.Text()
-		parts := strings.SplitN(line, ";", 2)
-		if len(parts) != 2 {
+		idx := strings.IndexByte(line, ';')
+		if idx == -1 {
 			continue
 		}
-		city := parts[0]
-		tempStr := parts[1]
+
+		city := line[:idx]
+		tempStr := line[idx+1:]
 
 		temp := parseTemperature(tempStr)
 		stat, exist := cities[city]
