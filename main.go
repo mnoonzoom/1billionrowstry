@@ -5,20 +5,36 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"strconv"
 	"strings"
 )
 
 type Stat struct {
-	Min   float64
-	Max   float64
-	Sum   float64
+	Min   int
+	Max   int
+	Sum   int
 	Count int
 }
 
+func parseTemperature(s string) int {
+	sign := 1
+	i := 0
+	if s[0] == '-' {
+		sign = -1
+		i++
+	}
+	result := 0
+
+	for ; i < len(s); i++ {
+		if s[i] == '.' {
+			continue
+		}
+		result = result*10 + int(s[i]-'0')
+	}
+	return result * sign
+}
 func main() {
 
-	file, err := os.Open("weather_stations.csv")
+	file, err := os.Open("measurements.txt")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -34,10 +50,7 @@ func main() {
 		city := parts[0]
 		tempStr := parts[1]
 
-		temp, err := strconv.ParseFloat(tempStr, 64)
-		if err != nil {
-			continue
-		}
+		temp := parseTemperature(tempStr)
 		stat, exist := cities[city]
 
 		if !exist {
@@ -63,14 +76,14 @@ func main() {
 	}
 
 	for city, stat := range cities {
-		mean := stat.Sum / float64(stat.Count)
+		mean := float64(stat.Sum) / float64(stat.Count) / 10
 
 		fmt.Printf(
 			"%s=%.1f/%.1f/%.1f\n",
 			city,
-			stat.Min,
+			float64(stat.Min)/10,
 			mean,
-			stat.Max,
+			float64(stat.Max)/10,
 		)
 	}
 }
