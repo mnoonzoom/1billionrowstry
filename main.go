@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"log"
 	"os"
@@ -16,29 +17,27 @@ type Stat struct {
 }
 
 func main() {
-	file, err := os.ReadFile("weather_stations.csv")
+
+	file, err := os.Open("weather_stations.csv")
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	lines := strings.Split(string(file), "\n")
-
+	defer file.Close()
 	cities := make(map[string]Stat)
-
-	for _, line := range lines {
-		parts := strings.Split(line, ";")
-		if len(parts) < 2 {
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		line := scanner.Text()
+		parts := strings.SplitN(line, ";", 2)
+		if len(parts) != 2 {
 			continue
 		}
-
-		city := strings.TrimSpace(parts[0])
-		tempStr := strings.TrimSpace(parts[1])
+		city := parts[0]
+		tempStr := parts[1]
 
 		temp, err := strconv.ParseFloat(tempStr, 64)
 		if err != nil {
 			continue
 		}
-
 		stat, exist := cities[city]
 
 		if !exist {
@@ -57,6 +56,10 @@ func main() {
 		stat.Count++
 
 		cities[city] = stat
+
+	}
+	if err := scanner.Err(); err != nil {
+		log.Fatal(err)
 	}
 
 	for city, stat := range cities {
