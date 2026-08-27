@@ -52,20 +52,21 @@ func main() {
 		tempStr := line[idx+1:]
 
 		temp := parseTemperature(tempStr)
-		stat, exist := cities[city]
+		stat := cities[city]
 
-		if !exist {
+		if stat.Count == 0 {
 			stat.Min = temp
 			stat.Max = temp
-
 		} else {
 			if temp < stat.Min {
 				stat.Min = temp
 			}
+
 			if temp > stat.Max {
 				stat.Max = temp
 			}
 		}
+
 		stat.Sum += temp
 		stat.Count++
 
